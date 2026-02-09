@@ -1,0 +1,247 @@
+/* This program is a basic PacMan text game */
+
+import java.util.Scanner;
+import java.util.Arrays;
+
+class PacMan 
+{    
+    public static void main(String args[]) 
+    {
+        Scanner input = new Scanner( System.in );
+        System.out.println("Enter grid size.");
+        System.out.println("X:");  // prompt for width of grid
+        int X = input.nextInt();
+        System.out.println("Y:");  // prompt for length of grid
+        int Y = input.nextInt();
+        
+        // Generate grid filled with dots
+        String grid[][] = new String[X][Y];  // grid is 2D string array with X rows and Y columns
+      
+        for (int i = 0; i < X; i++)          // loops over each row
+        {
+            for (int j = 0; j < Y; j++)      // loops over each column
+            {
+                grid[i][j] = "." ;           // put a "." for each element in array
+            }  
+        }
+        
+        // Initialization 
+        grid[0][0] = ">";                    // place pacman in upper left corner, facing left                
+        String pacmanDirection = ">";        // pacman's facing direction      
+        int pacmanXCoordinate = 0;           // pacman's X coordinate in grid      
+        int pacmanYCoordinate = 0;           // pacman's Y coordinate in grid            
+        int cookiesEaten = 0;                // cookie counter
+        int moves = 0;                       // moves counter
+      
+        // Generate random numbers to use as coordinates for cookies in grid
+        int RandomXCoordinates[] = new int[X*Y/10];   // array with size that's 10% of total grid spots
+        int RandomYCoordinates[] = new int[X*Y/10];   // array with size that's 10% of total grid spots
+        for (int i = 0; i < X*Y/10; i++)              // loops over array elements
+        {
+            RandomXCoordinates[i] = getRandomNumberInRange(1, X-1);   // sets array elements as random numbers
+            RandomYCoordinates[i] = getRandomNumberInRange(0, Y-1);   // sets array elements as random numbers
+        }
+        
+        // Place cookies randomly in grid
+        for (int i = 0; i < X*Y/10; i++)           // loops over array elements
+        {
+            grid[RandomXCoordinates[i]][RandomYCoordinates[i]] = "O";   /* places cookies in grid according to random
+                                                                         * number indices */ 
+        }
+        System.out.println();                      // print new line
+        System.out.println("Welcome to PacMan!");  
+        printMenu();                               // display menu of commands
+        
+        // display grid
+        for (int i = 0; i < X; i++)                // loops over grid rows
+        {
+            for (int j = 0; j < Y; j++)            // loops over grid columns
+            {
+                System.out.print(grid[i][j] + " ");   // prints each grid element and a space
+            }
+            System.out.println();                     // print new line
+        }
+        boolean play = true;    // set up condition for "do-while" loop; loop runs while play == true
+     
+        do
+        {
+            System.out.println();
+            System.out.print("Command: ");   // prompt for command
+            int command = input.nextInt();
+            System.out.println();
+            if (command == 1)                // "menu" choice
+            { 
+                printMenu();
+            }
+            
+            // Change pacman's direction and position based on user commands
+            switch(pacmanDirection)
+            {
+                case ">":                             // if pacman's current direction is ">"
+                    if (command == 2)                 // and user selects "turn left"  
+                    {
+                        pacmanDirection = "^";        // pacman's new direction is "^"
+                        moves += 1;                   // increase moves counter by 1
+                    }
+                    if (command == 3)                 // if user selects "turn right"
+                    {
+                        pacmanDirection = "V";        // pacman's new direction is "V"
+                        moves += 1;                   // increase moves counter by 1
+                    }
+                    if (command == 4)                 // if user selects "move"
+                    {
+                        if (pacmanYCoordinate == 0)   // if pacman is in first column of array, facing left, he can't move
+                        {
+                    break;
+                        }
+                        if (grid[pacmanXCoordinate][pacmanYCoordinate - 1] == "O")  // if pacman moves onto cookie
+                        {
+                            System.out.println("Yum Yum. Want more cookies!");
+                            cookiesEaten += 1;               // increase cookie counter by 1
+                        }
+                        grid[pacmanXCoordinate][pacmanYCoordinate] = " ";   // pacman's spot in grid becomes a space
+                        pacmanYCoordinate -= 1;                  // pacman's new Y coordinate in grid (he moves left)
+                        moves += 1;                                         // increase moves counter by 1
+                    }
+                    break;
+                case "<":                                  // if pacman's current direction is "<"
+                    if (command == 2)                      // and user selects "turn left"
+                    { 
+                        pacmanDirection = "V";             // pacman's new direction is "V"
+                        moves += 1;                        // increase moves counter by 1
+                    }
+                    if (command == 3)                      // if user selects "turn right"
+                    {
+                        pacmanDirection = "^";             // pacman's new direction is "^"
+                        moves += 1;                        // increase moves counter by 1
+                    }
+                    if (command == 4)                      // if user selects "move"
+                    {
+                        if (pacmanYCoordinate == Y-1)    /* if pacman is in last column of array, facing right, he 
+                                                          * can't move */
+                        {
+                    break;
+                        }
+                        if (grid[pacmanXCoordinate][pacmanYCoordinate + 1] == "O")  // if pacman moves onto cookie
+                        { 
+                            System.out.println("Yum Yum. Want more cookies!");
+                            cookiesEaten += 1;                                     // increase cookie counter by 1
+                        }
+                        grid[pacmanXCoordinate][pacmanYCoordinate] = " ";     // pacman's spot in grid becomes a space
+                        pacmanYCoordinate += 1;                   // pacman's new Y coordinate in grid (he moves right)
+                        moves += 1;                               // increase moves counter by 1
+                    }
+                    break;
+                case "^":                                    // if pacman's current direction is "^"
+                    if (command == 2)                        // and user selects "turn left"
+                    {
+                        pacmanDirection = "<";               // pacman's new direction is "<"
+                        moves += 1;                          // increase moves counter by 1
+                    }
+                    if (command == 3)                        // is user selects "turn right"
+                    {
+                        pacmanDirection = ">";               // pacman's new direction is ">"
+                        moves += 1;                          // increase moves counter by 1
+                    }
+                    if (command == 4)                        // if user selects "move"
+                    {
+                        if (pacmanXCoordinate == X-1)   /* if pacman is in bottom row of array, facing down, he 
+                                                         * can't move */
+                        {  
+                    break;
+                        }
+                        if (grid[pacmanXCoordinate + 1][pacmanYCoordinate] == "O")  // if pacman moves onto cookie
+                        {
+                            System.out.println("Yum Yum. Want more cookies!");
+                            cookiesEaten += 1;               // increase cookie counter by 1
+                        }
+                        grid[pacmanXCoordinate][pacmanYCoordinate] = " ";     // pacman's spot in grid becomes a space
+                        pacmanXCoordinate += 1;                         // pacman's new X coordinate (he moves down)
+                        moves += 1;                                    // increase moves counter by 1
+                    }
+                    break;
+                case "V":                             // if pacman's current direction is "V"
+                    if (command == 2)                 // and user selects "turn left"
+                    {
+                        pacmanDirection = ">";        // pacman's new direction is ">"
+                        moves += 1;                   // increase moves counter by 1
+                    }
+                    if (command == 3)                 // if user selects "turn right"
+                    {
+                        pacmanDirection = "<";        // pacman's new direction is "<"
+                        moves += 1;                   // increase moves counter by 1
+                    }
+                    if (command == 4)                 // if user selects "move"
+                    {
+                        if (pacmanXCoordinate == 0)   // if pacman is in top row of array, facing up, he can't move
+                        {
+                    break;
+                        }
+                        if (grid[pacmanXCoordinate - 1][pacmanYCoordinate] == "O")  // if pacman moves onto cookie
+                        {
+                            System.out.println("Yum Yum. Want more cookies!");
+                            cookiesEaten += 1;               // increase cookie counter by 1
+                        }
+                        grid[pacmanXCoordinate][pacmanYCoordinate] = " ";  // pacman's spot in grid becomes a space
+                        pacmanXCoordinate -= 1;                     // pacman's new X coordinate (he moves up)
+                        moves += 1;                                 // increase moves counter by 1
+                    }
+                    break;
+            }
+            
+            // If user enters invalid command
+            if (command != 1 && command != 2 && command != 3 && command != 4 && command !=5)
+            {
+                System.out.println("Invalid command. Please enter a valid command.");
+                printMenu();
+            }
+            grid[pacmanXCoordinate][pacmanYCoordinate] = pacmanDirection;   // place pacman in updated position in grid
+            
+            // Display updated grid
+            for (int i = 0; i < X; i++)            // loops over grid rows
+            {
+                for (int j = 0; j < Y; j++)        // loops over grid columns  
+                {
+                    System.out.print(grid[i][j] + " ");   // prints each grid element and a space
+                }
+                System.out.println();
+            }
+            if (command == 5)                     // if user selects "exit"
+            {
+                System.out.println();
+                System.out.println("Total moves: " + moves);
+                System.out.println("Cookies eaten: " + cookiesEaten);
+                System.out.println("Moves per cookie: " + moves*1.0/cookiesEaten);
+                System.out.println("Bye Bye!");
+                play = false;      // ends "do-while" loop
+            }
+       } 
+       while (play == true);     // condition for "do-while" loop
+     
+    }
+    
+    // Method to display menu
+    public static void printMenu()
+    {
+        System.out.println("Enter the number of the command desired.");
+        System.out.println("Menu" + "\t" + "\t" + "(1)");
+        System.out.println("Turn Left" + "\t" + "(2)");
+        System.out.println("Turn Right" + "\t" + "(3)");
+        System.out.println("Move" + "\t" + "\t" + "(4)"); 
+        System.out.println("Exit" + "\t" + "\t" + "(5)");
+        System.out.println();
+    }
+    
+    // Method to generate random numbers  
+    private static int getRandomNumberInRange(int min, int max) 
+    {
+        if (min >= max) 
+        {
+            throw new IllegalArgumentException("max must be greater than min");
+        }
+        return (int)(Math.random() * ((max - min) + 1)) + min;
+    }
+        
+  
+    
+}
